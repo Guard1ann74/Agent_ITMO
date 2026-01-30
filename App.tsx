@@ -10,23 +10,19 @@ import { Loader2 } from 'lucide-react';
 const App: React.FC = () => {
   const [state, setState] = useState<InterviewState>(InterviewState.CONFIG);
   const [profile, setProfile] = useState<CandidateProfile | null>(null);
-  
-  // Chat State
+
   const [turns, setTurns] = useState<Turn[]>([]);
   const [currentInput, setCurrentInput] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
-  
-  // Real-time feedback state
+
   const [finalFeedback, setFinalFeedback] = useState<FeedbackData | null>(null);
 
-  // Initialize Session
   const handleStart = async (candProfile: CandidateProfile) => {
     setProfile(candProfile);
     setState(InterviewState.ACTIVE);
     setIsProcessing(true);
 
     try {
-      // 0. Init - Generate Greeting
       const greeting = await generateGreeting(candProfile);
       
       const newTurn: Turn = {
@@ -50,17 +46,14 @@ const App: React.FC = () => {
     
     const userMsg = currentInput;
     setCurrentInput('');
-    
-    // --- STOP PHRASE DETECTION ---
+
     const normalizedMsg = userMsg.trim().toLowerCase().replace(/[.,!?:;]/g, '');
     if (normalizedMsg === 'стоп игра давай фидбэк') {
-       // 1. Record the stop command as the user's message for the current turn
        const currentTurns = [...turns];
        const activeTurnIndex = currentTurns.length - 1;
        currentTurns[activeTurnIndex].user_message = userMsg;
        setTurns([...currentTurns]);
 
-       // 2. Trigger Feedback Generation immediately
        setState(InterviewState.GENERATING_FEEDBACK);
        try {
          const validTurns = currentTurns.filter(t => t.user_message !== '');
@@ -76,36 +69,26 @@ const App: React.FC = () => {
     }
     
     setIsProcessing(true);
-
-    // 1. Update the CURRENT turn with the user's message
     const currentTurns = [...turns];
     const activeTurnIndex = currentTurns.length - 1;
     currentTurns[activeTurnIndex].user_message = userMsg;
     setTurns([...currentTurns]);
 
     try {
-      // 2. Run Observer Agent
       let observerThought = await runObserverAgent(currentTurns, userMsg, profile);
-      // Clean up prefix if model adds it (fixes "Why double Observer" issue)
       observerThought = observerThought.replace(/^(\[?Observer\]?:?|\*\*Observer\*\*:?)\s*/i, '').trim();
-      
-      // 3. Run Interviewer Agent
+
       const { thought: interviewerThoughtRaw, message: nextQuestion } = await runInterviewerAgent(
           currentTurns, 
           userMsg, 
           observerThought, 
           profile
       );
-      // Clean up prefix if model adds it
       const interviewerThought = interviewerThoughtRaw.replace(/^(\[?Interviewer\]?:?|\*\*Interviewer\*\*:?)\s*/i, '').trim();
-
-      // 4. Construct Aggregated Internal Thoughts for the LOG
       const aggregatedThoughts = `[Observer]: ${observerThought}\n[Interviewer]: ${interviewerThought}`;
 
-      // 5. Finalize the Current Turn
       currentTurns[activeTurnIndex].internal_thoughts = aggregatedThoughts;
-      
-      // 6. Create the NEXT Turn (Turn N+1)
+
       const nextTurn: Turn = {
         turn_id: currentTurns.length + 1,
         agent_visible_message: nextQuestion,

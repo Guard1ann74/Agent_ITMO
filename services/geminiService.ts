@@ -11,9 +11,6 @@ const getAi = () => {
   return new GoogleGenAI({ apiKey });
 };
 
-/**
- * AGENT 1: OBSERVER (The Brain & Fact Checker)
- */
 export const runObserverAgent = async (
   history: Turn[],
   latestUserMessage: string,
@@ -63,10 +60,6 @@ export const runObserverAgent = async (
   return response.text || "Продолжай интервью согласно плану.";
 };
 
-/**
- * AGENT 2: INTERVIEWER (The Voice)
- * Now generates THOUGHTS + RESPONSE.
- */
 export const runInterviewerAgent = async (
   history: Turn[],
   latestUserMessage: string,
@@ -112,8 +105,7 @@ export const runInterviewerAgent = async (
   });
 
   const text = response.text || "";
-  
-  // Parse output
+
   const thoughtMatch = text.match(/THOUGHT:([\s\S]*?)(?=RESPONSE:|$)/i);
   const responseMatch = text.match(/RESPONSE:([\s\S]*)/i);
 
@@ -123,9 +115,6 @@ export const runInterviewerAgent = async (
   };
 };
 
-/**
- * Initial Greeting
- */
 export const generateGreeting = async (profile: CandidateProfile): Promise<string> => {
   const ai = getAi();
   const prompt = `
@@ -141,9 +130,6 @@ export const generateGreeting = async (profile: CandidateProfile): Promise<strin
   return response.text || "Привет! Расскажи о своем опыте.";
 };
 
-/**
- * AGENT 3: HIRING MANAGER (The Judge)
- */
 export const generateFeedback = async (
   history: Turn[],
   profile: CandidateProfile

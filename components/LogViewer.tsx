@@ -16,17 +16,14 @@ const LogViewer: React.FC<LogViewerProps> = ({ turns, currentThought }) => {
     }
   }, [turns, currentThought]);
 
-  // Helper to colorize agents and remove duplicate tags aggressively
   const formatLogText = (text: string) => {
     if (!text) return null;
     return text.split('\n').map((line, idx) => {
         const cleanLine = line.trim();
         if (!cleanLine) return null;
 
-        // Regex handles: [Observer], Observer:, **Observer**:, etc.
         const observerRegex = /^(\[?Observer\]?:?|\*\*Observer\*\*:?)/i;
         if (observerRegex.test(cleanLine)) {
-            // Remove the tag
             const content = cleanLine.replace(observerRegex, '').trim();
             if (!content) return null;
             return (
@@ -48,8 +45,7 @@ const LogViewer: React.FC<LogViewerProps> = ({ turns, currentThought }) => {
                 </div>
             )
         }
-        
-        // Default text (fallback)
+
         return <div key={idx} className="text-gray-400 pl-2">{cleanLine}</div>;
     });
   };
@@ -74,7 +70,6 @@ const LogViewer: React.FC<LogViewerProps> = ({ turns, currentThought }) => {
         )}
 
         {turns.map((turn, i) => (
-          // Only show logs if thoughts exist
           turn.internal_thoughts ? (
             <div key={i} className="bg-gray-900/40 p-3 rounded border border-gray-800 hover:border-gray-700 transition-colors">
                 <div className="flex items-center gap-2 text-gray-500 border-b border-gray-800 pb-1 mb-2 bg-gray-900/50 -mx-3 -mt-3 p-2 px-3 rounded-t">

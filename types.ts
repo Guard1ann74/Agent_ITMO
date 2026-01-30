@@ -25,9 +25,9 @@ export interface FeedbackData {
 }
 
 export interface InterviewSession {
-  participant_name: string; // Ваше ФИО
+  participant_name: string;
   turns: Turn[];
-  final_feedback?: string; // Строка с фидбеком или сериализованный JSON
+  final_feedback?: string;
 }
 
 export interface CandidateProfile {
