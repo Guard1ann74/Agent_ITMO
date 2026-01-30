@@ -1,0 +1,5 @@
+{
+  "name": "Agentic Interview Coach",
+  "description": "A multi-agent technical interview system with real-time internal reflection, role specialization (Observer/Interviewer), and structured feedback generation.",
+  "requestFramePermissions": []
+}
